@@ -1,0 +1,23 @@
+{
+  "country": null,
+  "region": null,
+  "age": null,
+  "verified": false,
+  "fields": {},
+  "categories": {
+    "electronics": 1.0,
+    "computers": 1.0,
+    "gpus": 1.0,
+    "monitors": 1.0,
+    "peripherals": 0.9,
+    "storage": 0.9,
+    "networking": 0.8,
+    "audio": 0.8,
+    "gaming": 0.8,
+    "home": 0.5
+  },
+  "keywords": ["laptop", "monitor"],
+  "negative_keywords": ["crypto", "timeshare"],
+  "min_useful_value": 0,
+  "include_unknown_odds": true
+}

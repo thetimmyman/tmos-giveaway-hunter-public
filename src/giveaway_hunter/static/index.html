@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <title>Giveaway Hunter · TMOS</title>
+  <link rel="icon" type="image/svg+xml" href="/static/hunters.svg">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/review.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <section id="login" class="login-screen">
+    <form id="login-form" class="login-card">
+      <img class="brandmark" src="/static/hunters.svg" width="40" height="40" alt="">
+      <p class="eyebrow">TMOS / PRIVATE WORKSPACE</p>
+      <h1>A better way to find<br>your next good thing.</h1>
+      <p class="muted">Discover useful prizes, review the rules, and keep every entry in one place. You complete each submission.</p>
+      <label for="access-token">Workspace access token</label>
+      <input id="access-token" type="password" autocomplete="current-password" required>
+      <button type="submit" class="primary">Open workspace <span aria-hidden="true">↗</span></button>
+      <p id="login-error" class="error" role="alert"></p>
+      <p class="small muted">The token stays in a secure session cookie. It is never saved in browser storage.</p>
+    </form>
+  </section>
+
+  <div id="workspace" class="shell" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="Giveaway Hunter home"><img class="brandmark" src="/static/hunters.svg" width="40" height="40" alt=""><span>Giveaway<br><strong>Hunter</strong></span></a>
+      <p class="eyebrow">YOUR WORKSPACE</p>
+      <nav aria-label="Main navigation">
+        <button class="nav-button active" data-view="opportunities" aria-label="Opportunities"><span aria-hidden="true">◈</span><span class="full-label">Opportunities</span><span class="brief-label">Finds</span><span id="nav-count" class="counter">0</span></button>
+        <button class="nav-button" data-view="sources" aria-label="Discovery sources"><span aria-hidden="true">⌁</span><span class="full-label">Discovery sources</span><span class="brief-label">Sources</span></button>
+        <button class="nav-button" data-view="profile" aria-label="Your preferences"><span aria-hidden="true">◎</span><span class="full-label">Your preferences</span><span class="brief-label">Profile</span></button>
+        <button class="nav-button" data-view="activity" aria-label="Activity & receipts"><span aria-hidden="true">≋</span><span class="full-label">Activity & receipts</span><span class="brief-label">Activity</span></button>
+      </nav>
+      <div class="sidebar-note"><span class="status-dot"></span><strong>You stay in control</strong><p>Official rules first.<br>Every submission is yours.</p></div>
+      <button id="logout" class="quiet">Sign out ↗</button>
+    </aside>
+    <main>
+      <header class="topbar"><span class="eyebrow">TMOS / GIVEAWAY HUNTER</span><div class="topbar-actions"><div class="topbar-status"><span id="connection" class="small muted">Private workspace</span><span id="worker-status" class="small muted" hidden></span></div><button id="refresh" class="quiet">↻ Refresh</button></div></header>
+      <div id="status-strip" class="status-strip" role="status" hidden></div>
+      <div id="notice" class="notice" role="status" hidden></div>
+      <section id="opportunities-view" class="view">
+        <div class="page-heading"><div><h1>Opportunities</h1><p class="muted">Compare prizes and rules. You submit every entry.</p></div><div class="queue-actions"><a download href="/api/v1/opportunities.xlsx" aria-label="Download Excel for all stages" title="Download the full queue across all stages">Excel<span class="full-label"> · all stages</span></a><button id="intake-open" class="primary" aria-label="Add opportunity">+ Add<span class="full-label"> opportunity</span></button></div></div>
+        <section id="decisions" class="panel" hidden><div class="panel-heading"><div><h2>Needs your decision</h2><p id="decision-composition" class="decision-composition"></p><p>Only items where your action unblocks the loop. Derived from recorded state, never inferred.</p></div><span id="decision-count" class="badge neutral"></span></div><ol id="decision-list" class="attention"></ol><button id="decision-more" type="button" class="secondary decision-more" aria-controls="decision-list" aria-expanded="false" hidden></button></section>
+        <div id="metrics" class="metrics" aria-label="Workspace metrics"></div>
+        <div id="eligibility-hint" class="profile-hint" hidden><span class="full-label">Confirm your age and location to check eligibility.</span><span class="brief-label">Confirm age and location</span> <button id="edit-eligibility" class="quiet">Review profile ↗</button></div>
+        <div class="list-heading">
+          <div class="review-filters" role="group" aria-label="Review filters">
+            <button type="button" data-filter="all" aria-pressed="true">All</button>
+            <button type="button" data-filter="top" aria-pressed="false">Top 5 to check</button>
+            <button type="button" data-filter="closing" aria-pressed="false">Closing in 7 days</button>
+            <button type="button" data-filter="daily" aria-pressed="false">Daily</button>
+            <button type="button" data-filter="checked" aria-pressed="false">Rules checked</button>
+            <button type="button" data-filter="mail" aria-pressed="false">Mail mentioned</button>
+          </div>
+          <div class="filters"><label class="sr-only" for="search">Search opportunities</label><input id="search" type="search" placeholder="Prize or sponsor"><label class="sr-only" for="state-filter">Filter by stage</label><select id="state-filter"><option value="">All stages</option></select><button id="filter-reset" class="quiet" hidden>Reset</button></div>
+        </div>
+        <p id="list-summary" class="small muted" role="status"></p>
+        <div id="candidates" class="table-scroll"></div>
+        <div id="empty" class="empty" hidden><span aria-hidden="true">◎</span><h2>Your next find belongs here.</h2><p>Add a giveaway URL or an approved discovery feed to begin reviewing opportunities.</p><button id="empty-add" class="primary">Add your first opportunity</button></div>
+      </section>
+
+      <section id="sources-view" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow accent">A CONSIDERED DISCOVERY LOOP</p><h1>Discovery sources<span class="accent">.</span></h1><p class="muted">Add feeds only after reviewing their access policy. New discoveries still need your review.</p></div></div>
+        <form id="source-form" class="panel form-grid"><label>Source name<input name="name" placeholder="My approved giveaway feed" required></label><label>Public feed URL<input name="url" type="url" placeholder="https://example.com/feed" required></label><label class="wide">Access policy review notes<textarea name="policy_notes" rows="3" maxlength="2000" placeholder="Record the reviewed policy URL, permitted access, and any limits." required></textarea></label><label class="check wide"><input name="approved" type="checkbox" required> I reviewed this source’s access policy and approve polling it.</label><button class="primary" type="submit">Add approved source</button></form>
+        <div id="sources" class="table-scroll"></div>
+      </section>
+
+      <section id="profile-view" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow accent">PERSONAL UTILITY, PERSONAL CHOICE</p><h1>Your preferences<span class="accent">.</span></h1><p class="muted">Set eligibility facts and what a prize is useful to you. Verify your profile before preparing entries.</p></div></div>
+        <form id="eligibility-form" class="panel" autocomplete="off">
+          <h2>Eligibility</h2>
+          <p class="muted">These answers stay in your workspace. Public searches never include them.</p>
+          <div class="identity-fields">
+            <label>Country code<input id="country" name="country" placeholder="e.g. US" pattern="[A-Za-z]{2}" maxlength="2" required></label>
+            <label>State or region<input id="region" name="region" placeholder="Abbreviation or name"></label>
+            <label>Age in years<input id="age" name="age" type="number" min="0" max="120" required></label>
+          </div>
+          <label class="check"><input id="eligibility-verified" type="checkbox"> I confirm these details are accurate for checking eligibility.</label>
+          <button class="primary" type="submit">Save eligibility</button>
+        </form>
+        <form id="interests-form" class="panel" autocomplete="off">
+          <h2>Prize interests</h2>
+          <p class="muted">Set each priority from 0 to 100. Zero keeps a category out of your picks. Your preferences stay private.</p>
+          <div id="interests"></div>
+          <div class="keyword-fields">
+            <label>Preferred keywords<textarea id="likes" rows="3" placeholder="One phrase per line"></textarea></label>
+            <label>Excluded keywords<textarea id="dislikes" rows="3" placeholder="One phrase per line"></textarea></label>
+          </div>
+          <button type="submit" class="primary">Save interests</button>
+        </form>
+        <details class="panel"><summary>Advanced preferences and private fields</summary><p class="muted">Edit the minimum personal value, odds preference or private fields. Leave <code>fields</code> empty to keep your saved private values. An empty value for a field clears it.</p><p id="available-fields" class="small accent"></p><form id="profile-form"><label for="profile-json">Profile JSON</label><textarea id="profile-json" class="json-editor" spellcheck="false" rows="20"></textarea><button class="primary" type="submit">Save profile & preferences</button></form></details>
+      </section>
+
+      <section id="activity-view" class="view" hidden>
+        <div class="page-heading"><div><p class="eyebrow accent">A CLEAR RECORD OF WHAT HAPPENED</p><h1>Activity & receipts<span class="accent">.</span></h1><p class="muted">Receipts are untrusted observations. A sender-domain match does not verify an email or a win.</p></div></div>
+        <div class="activity-grid"><div class="panel"><div class="panel-heading"><div><h2>Recent activity</h2><p>Recorded audit rows. Activity history does not prove a running process.</p></div></div><div id="events" class="table-scroll"></div></div><div class="panel"><div class="panel-heading"><div><h2>Receipt observations</h2><p>Untrusted observations. A sender-domain match does not verify an email or a win.</p></div></div><div id="receipts" class="table-scroll"></div></div></div>
+      </section>
+      <footer>TMOS Giveaway Hunter <span>DISCOVER → REVIEW → ENTER → TRACK</span></footer>
+    </main>
+  </div>
+
+  <dialog id="intake-dialog">
+    <div class="dialog-head"><div><p class="eyebrow accent">START WITH THE SOURCE</p><h2>Add an opportunity</h2></div><button type="button" class="icon-button close-dialog" aria-label="Close">×</button></div>
+    <form id="intake-form"><label for="intake-url">Giveaway URL</label><input id="intake-url" type="url" placeholder="https://sponsor.example/giveaway"><label for="intake-text">Optional pasted page or rules text</label><textarea id="intake-text" rows="5" placeholder="Paste text when automated access is prohibited or the page must be reviewed manually."></textarea><p class="small muted">Without pasted text, intake fetches the public page under its access policy. Extraction never verifies a sponsor or its rules.</p><details><summary>Or create from structured facts</summary><label for="intake-json">Candidate JSON (takes precedence over URL)</label><textarea id="intake-json" class="json-editor" rows="9" spellcheck="false" placeholder='{"url":"https://example.com/draw","title":"A giveaway"}'></textarea></details><div class="dialog-actions"><button type="button" class="quiet close-dialog">Cancel</button><button type="submit" class="primary">Add for review</button></div></form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="detail-dialog"><div id="detail"></div></dialog>
+</body>
+</html>
